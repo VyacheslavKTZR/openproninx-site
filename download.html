@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="OpenProninx documentation by Foundry Technologies.">
+  <meta name="description" content="OpenProninx documentation by OpenProninx Contributors.">
   <title>Build and Run | OpenProninx</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -24,7 +24,7 @@
 
     <h2>Getting Source</h2>
     <ul>
-      <li><a href="https://github.com/foundrytechinc/openproninx">GitHub Mirror</a></li>
+      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub Mirror</a></li>
     </ul>
 
     <h2>OpenProninx Resources</h2>
@@ -49,21 +49,26 @@ bmake ci
 
 # Launch QEMU under BIOS with hybrid GPT image
 bmake qemu
+    </pre>
 
-    <h2>Optional UFS2 volumes</h2>
-	<p>(only on *BSD)</p>
-    <pre># Attach a prepared FNU Data volume at /data
-bmake qemu UFS2_DATA_IMG=/absolute/path/to/fnu-data.ufs
-
-# Use a UFS2 system image as the root volume
-bmake qemu UFS2_SYSTEM_IMG=/absolute/path/to/fnu-system.ufs</pre>
+    <h2>Image and QEMU knobs</h2>
+    <p>
+      The build takes <code>ROOT_MB</code> (writable <code>fnu-root</code>,
+      default 256), <code>RAMDISK_MB</code> (fallback <code>FNU-LIVE</code>
+      ramdisk on the ESP, default 96) and <code>SWAP_MB</code> (default 256).
+      The QEMU runners take <code>CPUS=</code> (default 2),
+      <code>VBE_WIDTH</code> / <code>VBE_HEIGHT</code> to force a framebuffer
+      size, and <code>QEMU_EXTRA_OPTS=</code> for extra devices.
+    </p>
+    <pre># 4 CPUs, a smaller root, and a forced framebuffer
+bmake qemu ROOT_MB=192 CPUS=4 VBE_WIDTH=1600 VBE_HEIGHT=900</pre>
 
 
   </main>
 
   
   <footer id="footer">
-    (C) Foundry Technologies
+    (C) OpenProninx Contributors
   </footer>
 
 </body>

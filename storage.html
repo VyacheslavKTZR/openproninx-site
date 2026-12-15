@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="OpenProninx documentation by Foundry Technologies.">
+  <meta name="description" content="OpenProninx documentation by OpenProninx Contributors.">
   <title>Storage Architecture | OpenProninx</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -24,7 +24,7 @@
 
     <h2>Getting Source</h2>
     <ul>
-      <li><a href="https://github.com/foundrytechinc/openproninx">GitHub Mirror</a></li>
+      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub Mirror</a></li>
     </ul>
 
     <h2>OpenProninx Resources</h2>
@@ -45,8 +45,8 @@
 
     <p>
       OpenProninx uses a modular storage architecture combining a hybrid GPT partition layout,
-      native hardware drivers for IDE/ATA, AHCI SATA, and NVMe 1.4, an ELF/ramdisk rootfs
-      bootloader module, and optional UFS2/FFS mutable data volumes at <code>/data</code>.
+      native hardware drivers for IDE/ATA, AHCI SATA, and NVMe, a writable UFS2/FFS root, and
+      an ELF/ramdisk fallback root loaded from the ESP.
     </p>
 
     <table>
@@ -69,14 +69,14 @@
           <td>BIOS stage2 bootloader (GUID <code>7B589DA3-BDC2-4F6C-8028-FC43D46C5953</code>)</td>
         </tr>
         <tr>
-          <td>fnu-root / System</td>
-          <td>Persistent image</td>
-          <td>Root operating system image and userland filesystem</td>
+          <td>fnu-root</td>
+          <td>UFS2/FFS</td>
+          <td>Writable root: operating system image and userland filesystem</td>
         </tr>
         <tr>
-          <td>FNU Data</td>
-          <td>UFS2/FFS</td>
-          <td>Service data, durable state, audit data, and logs mounted at <code>/data</code></td>
+          <td>fnu-swap</td>
+          <td>Swap</td>
+          <td>Swap space, the hibernation image, and the kernel message dump at the end</td>
         </tr>
       </tbody>
     </table>
@@ -84,7 +84,7 @@
     <h2>Current implementation</h2>
 
     <p>
-      In Core 0.1.6-dev, the storage system includes unified 64-bit BAR decoding, spec 10.1.2 AHCI SATA
+      In Core 0.2.0-dev, the storage system includes unified 64-bit BAR decoding, spec 10.1.2 AHCI SATA
       bring-up (with COMRESET and drive IDENTIFY), and spec 1.4 compliant NVMe shutdown handshake.
       The VFS supports up to 255-byte component names, 512-byte absolute paths, parent traversal
       for <code>getcwd(2)</code>, and isolated inode recycling in <code>iget()</code>.
@@ -93,7 +93,7 @@
 
   <!-- Footer -->
   <footer id="footer">
-    Copyright Foundry Technologies. - OpenProninx Core 0.1.6-dev documentation
+    Copyright OpenProninx Contributors. - OpenProninx Core 0.2.0-dev documentation
   </footer>
 
 </body>

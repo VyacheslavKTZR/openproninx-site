@@ -23,7 +23,7 @@
 
     <h2>Getting Source</h2>
     <ul>
-      <li><a href="https://github.com/foundrytechinc/openproninx">GitHub Mirror</a></li>
+      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub Mirror</a></li>
     </ul>
 
     <h2>OpenProninx Resources</h2>
@@ -47,7 +47,7 @@
     </p>
 
     <div class="notice">
-      <strong>Development baseline.</strong> Core 0.1.8-dev is not production-ready.
+      <strong>Development baseline.</strong> Core 0.2.0-dev is not production-ready.
       Do not expose it to an untrusted network or store confidential data on it.
       Default credentials are for throwaway images only - change them.
     </div>
@@ -55,7 +55,7 @@
     <h2 id="what">What is OpenProninx?</h2>
     <p>
       <strong>OpenProninx</strong> is a free, independent x86-64 operating system
-      under the <strong>BSD 3-Clause License</strong>, developed by Foundry Technologies
+      under the <strong>BSD 3-Clause License</strong>, developed by OpenProninx Contributors
       (originally as PRONINX, once based on the xv6 x86_64 port). It is no longer
       an educational xv6 fork: it has its own kernel, boot path (BIOS and UEFI),
       drivers, storage, networking, graphics, and userspace.
@@ -140,7 +140,7 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
         <code>usermod</code>, <code>userdel</code>, <code>groupadd</code>,
         <code>chpass</code> (<code>chsh</code>/<code>chfn</code>).
         Defaults live in <code>/etc/users.conf</code>.</li>
-      <li>Setuid programs: <code>login</code>, <code>passwd</code>, <code>su</code>,
+      <li>Setuid programs (<code>4555</code>): <code>passwd</code>, <code>su</code>,
         <code>doas</code>, <code>ping</code>, <code>chpass</code>.
         <code>/etc/doas.conf</code> permits group <code>wheel</code>.</li>
     </ul>
@@ -506,6 +506,39 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
         <code>umount</code>, <code>df</code>, <code>swapctl</code>.</li>
     </ul>
 
+    <h3 id="imagelayout">On-disk image layout</h3>
+    <p>
+      <code>obj/PRONINX.img</code> is laid out in 512-byte sectors
+      (<code>doc/PRONINX-img-layout.doc</code>):
+    </p>
+    <table>
+      <thead>
+        <tr><th>Sectors</th><th>Contents</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0</td><td>Protective MBR with stage_1; the BIOS loads it at <code>0x7c00</code></td></tr>
+        <tr><td>1</td><td>GPT header</td></tr>
+        <tr><td>2</td><td>GPT entries (128)</td></tr>
+        <tr><td>2048..</td><td>EFI System Partition, FAT32, label <code>FNUESP</code>, at least 64 MiB: <code>/EFI/BOOT/BOOTX64.EFI</code> (UEFI loader), <code>/fnu/kernel</code>, <code>/fnu/ramdisk</code> (root used when there is no <code>fnu-root</code>)</td></tr>
+        <tr><td>then</td><td><code>fnu-boot</code>, 1 MiB: stage2 as raw sectors</td></tr>
+        <tr><td>then</td><td><code>fnu-root</code>, <code>ROOT_MB</code>: UFS2 root, made by <code>makefs</code></td></tr>
+        <tr><td>then</td><td><code>fnu-swap</code>, <code>SWAP_MB</code> (256 MiB): swap, the hibernation image, and the kernel message dump at the end</td></tr>
+        <tr><td>last 33</td><td>Backup GPT</td></tr>
+      </tbody>
+    </table>
+    <p>
+      On BIOS, stage_1 loads stage2 from <code>fnu-boot</code>, and stage2 reads
+      the kernel and the ramdisk from the ESP (<code>boot/fat.c</code>). On UEFI,
+      the firmware runs <code>BOOTX64.EFI</code>, which reads the same files.
+      To find the root, both loaders read <code>/boot/loader.conf</code> and
+      <code>/etc/filesystems</code> from <code>fnu-root</code>
+      (<code>boot/rootconf.c</code>, <code>boot/ufs2read.c</code>) and pass the
+      <code>on=/</code> line to the kernel as <code>vfs.root.mountfrom</code>.
+      With no named root the kernel tries the boot disk or the single labeled
+      volume and falls back to the ramdisk; if a named root cannot be mounted it
+      asks at <code>mountroot&gt;</code> (<code>kern/storage.c</code>).
+    </p>
+
     <h2 id="network">Networking</h2>
     <ul>
       <li>Stack: <strong>lwIP 2.2.1</strong> (<code>third_party/lwip</code> +
@@ -603,7 +636,7 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
 
     <h2 id="security">Security status</h2>
     <ul>
-      <li>Baseline <strong>0.1.8-dev is a development image</strong>: no verified
+      <li>Baseline <strong>0.2.0-dev is a development image</strong>: no verified
         boot, no signed updates, no privilege separation in sshd, no encrypted
         root, no full audit trail.</li>
       <li>Present building blocks: pledge/unveil, wheel/doas, bcrypt accounts,
@@ -614,6 +647,32 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
       <li>Report vulnerabilities privately (see SECURITY.md in the source repo),
         not in public issues, until a dedicated policy is published.</li>
     </ul>
+
+    <h3 id="security-verified">What the 0.2.0 tree actually implements</h3>
+    <ul>
+      <li><strong>Package integrity.</strong> <code>fnupkg</code> hashes every
+        installed file and each repository index with SHA-256, and a repository
+        index can be pinned with <code>sha256=</code> in
+        <code>/etc/fnupkg.conf</code>. There is no cryptographic signing: over
+        plain HTTP a repository without a pin can be replaced together with its
+        index.</li>
+      <li><strong>sshd.</strong> Runs only as root, accepts passwords and
+        ed25519 public keys (<code>~/.ssh/authorized_keys</code>), forks one
+        process per connection and drops to the user's uid/gid in the child
+        before running the shell. There is no separate unprivileged monitor, so
+        this is not OpenSSH-style privilege separation.</li>
+      <li><strong>Kernel sandboxing and accounts.</strong> OpenBSD-style
+        <code>pledge</code> and <code>unveil</code> are enforced in
+        <code>kern/pledge.c</code> and <code>kern/unveil.c</code>; account
+        passwords use bcrypt hashes; <code>doas</code> is limited to group
+        <code>wheel</code>.</li>
+      <li><strong>Not present.</strong> No verified or signed boot, no signed
+        packages or updates, no encrypted root, and no audit trail.</li>
+    </ul>
+    <p>
+      The prose in <code>SECURITY.md</code> in the source repo predates the
+      0.2.0 tree; where it disagrees with the list above, the code is current.
+    </p>
 
     <h2 id="quickref">Quick reference</h2>
     <pre>
@@ -650,7 +709,7 @@ dd if=obj/PRONINX.img of=/dev/sdX bs=4M conv=fsync
   </main>
 
   <footer id="footer">
-    (C) Foundry Technologies. - OpenProninx Core 0.1.8-dev handbook
+    (C) OpenProninx Contributors. - OpenProninx Core 0.2.0-dev handbook
   </footer>
 
 </body>

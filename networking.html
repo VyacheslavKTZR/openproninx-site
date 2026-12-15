@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="OpenProninx documentation by Foundry Technologies.">
+  <meta name="description" content="OpenProninx documentation by OpenProninx Contributors.">
   <title>Networking | OpenProninx</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -24,7 +24,7 @@
 
     <h2>Getting Source</h2>
     <ul>
-      <li><a href="https://github.com/foundrytechinc/openproninx">GitHub Mirror</a></li>
+      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub Mirror</a></li>
     </ul>
 
     <h2>OpenProninx Resources</h2>
@@ -51,14 +51,15 @@
 
     <ul>
       <li>Intel E1000 Gigabit Ethernet driver (<code>em0</code>) &mdash; PCI auto-probe, 64-bit BAR decode via <code>ioremap</code>, DMA ring management, interrupt-driven RX/TX.</li>
+      <li>Realtek driver (<code>re0</code>) &mdash; RTL8139C+, RTL810x and RTL8168 parts, written after OpenBSD's <code>re(4)</code>.</li>
       <li>VirtIO-Net driver (<code>vtnet0</code>) &mdash; QEMU virtio-net device mapped via <code>ioremap</code>.</li>
-      <li>lwIP 2.2.1 &mdash; DHCP client, ARP, IPv4, ICMP, UDP, TCP.</li>
-      <li>Kernel-level syscalls for ping, UDP, TCP, DNS, and network configuration (SYS 28&ndash;44, Stable Core ABI).</li>
+      <li>lwIP 2.2.1 &mdash; DHCP, ARP, IPv4, ICMP, UDP, TCP.</li>
+      <li>Sockets are file descriptors (<code>SYS 90</code>&ndash;<code>101</code>): <code>socket</code>, <code>bind</code>, <code>listen</code>, <code>accept</code>, <code>connect</code>, <code>send</code>, <code>recv</code> and the socket-option calls. DNS and ICMP ping live in userspace (<code>resolve</code>, <code>ping</code>).</li>
     </ul>
 
   <!-- Footer -->
   <footer id="footer">
-    (C) Foundry Technologies. - OpenProninx Core 0.1.6-dev documentation
+    (C) OpenProninx Contributors. - OpenProninx Core 0.2.0-dev documentation
   </footer>
 
 </body>
