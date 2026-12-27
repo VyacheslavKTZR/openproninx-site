@@ -24,7 +24,7 @@
 
     <h2>Getting Source</h2>
     <ul>
-      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub Mirror</a></li>
+      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub</a></li>
     </ul>
 
     <h2>OpenProninx Resources</h2>
@@ -46,7 +46,7 @@
     <p>
       OpenProninx uses a modular storage architecture combining a hybrid GPT partition layout,
       native hardware drivers for IDE/ATA, AHCI SATA, and NVMe, a writable UFS2/FFS root, and
-      an ELF/ramdisk fallback root loaded from the ESP.
+      a UFS2 ramdisk fallback root loaded from the ESP.
     </p>
 
     <table>
@@ -81,10 +81,18 @@
       </tbody>
     </table>
 
+    <h2>Writable root and fallback</h2>
+    <p>
+      The root partition uses UFS2 with a metadata journal. The build
+      writes the root partition UUID to <code>/etc/filesystems</code>.
+      The fallback ramdisk uses the same system tree, including
+      <code>/usr/include</code> and <code>/usr/lib/libcpp.a</code>.
+    </p>
+
     <h2>Current implementation</h2>
 
     <p>
-      In Core 0.2.0-dev, the storage system includes unified 64-bit BAR decoding, spec 10.1.2 AHCI SATA
+      The storage system includes unified 64-bit BAR decoding, spec 10.1.2 AHCI SATA
       bring-up (with COMRESET and drive IDENTIFY), and spec 1.4 compliant NVMe shutdown handshake.
       The VFS supports up to 255-byte component names, 512-byte absolute paths, parent traversal
       for <code>getcwd(2)</code>, and isolated inode recycling in <code>iget()</code>.
@@ -93,7 +101,7 @@
 
   <!-- Footer -->
   <footer id="footer">
-    Copyright OpenProninx Contributors. - OpenProninx Core 0.2.0-dev documentation
+    Copyright OpenProninx Contributors. - OpenProninx 0.2.3 documentation
   </footer>
 
 </body>

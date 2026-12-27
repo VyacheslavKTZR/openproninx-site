@@ -24,7 +24,7 @@
 
     <h2>Getting Source</h2>
     <ul>
-      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub Mirror</a></li>
+      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub</a></li>
     </ul>
 
     <h2>OpenProninx Resources</h2>
@@ -52,8 +52,8 @@
 
       <dt>Is it ready for production?</dt>
       <dd>
-        No. Core 0.2.0-dev is a development baseline. Networking is functional (Intel E1000/VirtIO-Net + lwIP)
-        but not hardened. It is not suitable for confidential data or exposure to an untrusted network.
+        No. 0.2.3 is a development baseline. Keep the image on a trusted network
+        and keep confidential data off it.
       </dd>
 
       <dt>Is OpenProninx Linux or a BSD distribution?</dt>
@@ -78,10 +78,17 @@
 
       <dt>Does it support networking or SSH?</dt>
       <dd>
-        Networking is functional in Core 0.2.0-dev: Intel E1000, Realtek and VirtIO-Net drivers
-        with lwIP (DHCP, ARP, IPv4, ICMP, UDP, TCP). An SSH-2 client and server are included
-        (ed25519 keys, chacha20-poly1305), but sshd has no privilege separation and accepts
-        passwords, so do not treat the system as a secure networked host.
+        The <a href="networking.html">network stack</a> supports IPv4 and IPv6,
+        TCP, UDP, ICMP and ICMPv6. SSH and SFTP clients can connect over both
+        address families. The bundled server listens on IPv4, accepts passwords
+        and public keys, and provides an SFTP version 3 subsystem.
+      </dd>
+
+      <dt>Can I preprocess C source on OpenProninx?</dt>
+      <dd>
+        Yes. FNU 1.3 includes <a href="fnu.html#cpp"><code>cpp</code></a>,
+        system headers and <code>libcpp.a</code>. Building the OS still
+        requires a host toolchain.
       </dd>
 
       <dt>What filesystem does it use?</dt>
@@ -94,7 +101,7 @@
 
       <dt>How do I get the source?</dt>
       <dd>
-        Visit the <a href="https://github.com/VyacheslavKTZR/openproninx">OpenProninx GitHub mirror</a>.
+        Visit the <a href="https://github.com/VyacheslavKTZR/openproninx">OpenProninx repository</a>.
       </dd>
     </dl>
   </main>

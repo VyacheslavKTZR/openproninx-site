@@ -23,7 +23,7 @@
 
     <h2>Getting Source</h2>
     <ul>
-      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub Mirror</a></li>
+      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub</a></li>
     </ul>
 
     <h2>OpenProninx Resources</h2>
@@ -41,19 +41,40 @@
   <!-- Main Content -->
   <main id="content">
   
-<div class="notice"><strong>FNU is not compatible with any OS except OpenProninx.</strong></div>
+    <h1>FNU 1.3</h1>
+    <p>
+      FNU is Not Unix. FNU provides the OpenProninx userspace, including
+      <code>init</code>, the service supervisor, PRONINX Shell, system
+      utilities and libraries. It targets OpenProninx and uses the
+      BSD 3-Clause License.
+    </p>
 
-    <h1>FNU - Foundry Not Unix</h1>
- 		FNU is the official set of utilities (both for the kernel and the userland) for OpenProninx (hence the official name, FNU/OpenProninx). Our main goal is to ensure that our operating system doesn't port a ready-made userland, such as gnu-coreutls, but rather writes its own, tailored to the needs of the OS itself.
- 		We are strictly against copyleft licenses, and our source code is distributed along with OpenProninx under the BSD-3-Clause license.
- 	<h2>FNU is not....</h2>
- 	<ul>
- 	  <li>Not an operating system. OpenProninx is the operating system.</li>
- 	  <li>Not a GNU replacement project. We are not trying to reimplement <code>bash</code>, <code>coreutils</code>, or <code>glibc</code>. We are building what OpenProninx specifically needs.</li>
- 	  <li>Not a compatibility layer. FNU software is written for OpenProninx. It does not aim to run on Linux or any other system.</li>
- 	</ul>
+    <h2 id="cpp">C preprocessor</h2>
+    <p>
+      <code>cpp</code> handles includes, conditional compilation, object
+      and function macros, variadic arguments, stringification and token
+      concatenation. It implements a subset of C11 for x86-64.
+    </p>
+    <pre>cpp -I include -DDEBUG=1 -o main.i main.c
+cpp -P main.c</pre>
+    <p>
+      The command searches <code>/usr/include</code> for system headers.
+      Use <code>-P</code> to omit line markers. Compiler front ends can
+      link <code>/usr/lib/libcpp.a</code> and call <code>cpp_process()</code>
+      from <code>&lt;fnu/cpp.h&gt;</code> to receive tokens with their
+      spelling, kind, file, line and column.
+    </p>
+    <p><a href="https://github.com/VyacheslavKTZR/openproninx/blob/main/doc/CPP.md">Preprocessor reference and API example</a></p>
 
- 	
+    <h2>Packages</h2>
+    <p>
+      <code>fnupkg</code> reads <code>/etc/fnupkg.conf</code>. The image
+      includes a local repository at <code>/usr/share/fnupkg/repo</code>
+      for offline installation.
+    </p>
+    <pre>fnupkg repo list
+fnupkg search name
+fnupkg check</pre>
   </main>
 
   <!-- Footer -->

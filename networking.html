@@ -24,7 +24,7 @@
 
     <h2>Getting Source</h2>
     <ul>
-      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub Mirror</a></li>
+      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub</a></li>
     </ul>
 
     <h2>OpenProninx Resources</h2>
@@ -41,25 +41,80 @@
   <!-- Main Content -->
   <main id="content">
     <h1>Networking</h1>
+    <p>
+      OpenProninx uses lwIP 2.2.1 for IPv4 and IPv6. TCP and UDP sockets
+      are file descriptors. The Ethernet drivers support Intel E1000
+      (<code>em0</code>), Realtek (<code>re0</code>) and VirtIO-Net
+      (<code>vtnet0</code>).
+    </p>
 
- 
+    <h2 id="ipv6">IPv6 configuration</h2>
+    <p>
+      Each interface creates a link-local address. Router advertisements
+      provide prefixes for SLAAC. DNS servers can come from RDNSS or
+      stateless DHCPv6. IPv4 uses DHCP or a static configuration.
+    </p>
+    <pre>netinfo
+resolve -6 localhost
+ping -6 -c 3 ::1
+ping -c 3 fe80::2%1</pre>
+    <p>
+      Use the interface index shown by <code>netinfo</code> after
+      <code>%</code> for a link-local peer. <code>resolve -6</code>
+      checks IPv6 literals and <code>/etc/hosts</code> before querying
+      DNS for an AAAA record.
+    </p>
+    <p>
+      Root can set a static address, prefix, gateway and DNS server.
+      Replace the example addresses with values for your network.
+      The configuration lasts until reboot. Use <code>auto</code> to
+      resume SLAAC and wait for duplicate address detection to finish.
+    </p>
+    <pre>netconfig em0 inet6 2001:db8:1::20/64 fe80::1 2001:db8:1::53
+netinfo em0
+netconfig em0 inet6 auto</pre>
 
+    <h2 id="neighbors">Sockets and neighbors</h2>
+    <pre>netstat -l
+netstat -6 -t
+netstat -4 neighbors
+netstat -6 neighbors</pre>
+    <p>
+      <code>netstat</code> shows local and remote addresses, ports and
+      socket states. Use <code>-t</code> for TCP, <code>-u</code> for UDP
+      and <code>-l</code> for listeners and bound UDP sockets.
+    </p>
+    <p>
+      The neighbor table shows the interface, IP address, MAC address and
+      state. ARP reports <code>INCOMPLETE</code>, <code>REACHABLE</code>,
+      <code>STALE</code> and <code>PROBE</code>. An incomplete entry has
+      no MAC address yet. IPv6 Neighbor Discovery also has a
+      <code>DELAY</code> state and identifies routers.
+    </p>
+
+    <h2 id="sftp">SSH and SFTP</h2>
+    <p>
+      The SSH and SFTP clients accept IPv6 literals and use <code>-6</code>
+      for IPv6 name lookups. The OpenProninx SSH server listens on IPv4.
+      Its SFTP version 3 subsystem runs with the authenticated user's
+      filesystem permissions.
+    </p>
+    <pre>sftp user@host
+sftp&gt; pwd
+sftp&gt; ls
+sftp&gt; put local.txt remote.txt
+sftp&gt; get remote.txt copy.txt
+sftp&gt; quit</pre>
     <div class="notice">
-      <strong>Networking is functional.</strong> The native Intel E1000 (<code>em0</code>) and VirtIO-Net (<code>vtnet0</code>)
-      drivers are integrated with the lwIP 2.2.1 stack, supporting DHCP, ARP, IPv4, ICMP, UDP, and TCP.
+      <strong>Development image.</strong> Keep it on a trusted network.
+      The SSH service accepts passwords, including for root, and has no
+      privilege separation.
     </div>
-
-    <ul>
-      <li>Intel E1000 Gigabit Ethernet driver (<code>em0</code>) &mdash; PCI auto-probe, 64-bit BAR decode via <code>ioremap</code>, DMA ring management, interrupt-driven RX/TX.</li>
-      <li>Realtek driver (<code>re0</code>) &mdash; RTL8139C+, RTL810x and RTL8168 parts, written after OpenBSD's <code>re(4)</code>.</li>
-      <li>VirtIO-Net driver (<code>vtnet0</code>) &mdash; QEMU virtio-net device mapped via <code>ioremap</code>.</li>
-      <li>lwIP 2.2.1 &mdash; DHCP, ARP, IPv4, ICMP, UDP, TCP.</li>
-      <li>Sockets are file descriptors (<code>SYS 90</code>&ndash;<code>101</code>): <code>socket</code>, <code>bind</code>, <code>listen</code>, <code>accept</code>, <code>connect</code>, <code>send</code>, <code>recv</code> and the socket-option calls. DNS and ICMP ping live in userspace (<code>resolve</code>, <code>ping</code>).</li>
-    </ul>
+  </main>
 
   <!-- Footer -->
   <footer id="footer">
-    (C) OpenProninx Contributors. - OpenProninx Core 0.2.0-dev documentation
+    (C) OpenProninx Contributors. - OpenProninx 0.2.3 documentation
   </footer>
 
 </body>

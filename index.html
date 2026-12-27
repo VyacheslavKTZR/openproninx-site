@@ -23,7 +23,7 @@
 
     <h2>Getting Source</h2>
     <ul>
-      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub Mirror</a></li>
+      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub</a></li>
     </ul>
 
     <h2>OpenProninx Resources</h2>
@@ -41,35 +41,39 @@
   <!-- Main Content -->
   <main id="content">
     <div id="banner">
-      <img src="banner.png" alt="OpenProninx">
+      <img src="banner.jpg" width="1280" height="720" alt="OpenProninx 0.2.3 update with fireworks over a snowy town">
     </div>
 
 
-    <h1>FNU / OpenProninx</h1>
+    <h1>FNU / OpenProninx 0.2.3</h1>
 
     <p>
-		OpenProninx is an open-source operating system for the x86_64 architecture (MBR and UEFI) licensed under BSD-3-Clause; it is based on PRONINX, which in turn was based on xv6.
-    </p>
-
-    <p>
- 		This project aims to be self-contained: it features its own kernel, bootloader, and the majority of the user environment. Drivers are the exception.
+      OpenProninx is an independent x86-64 operating system with its own kernel,
+      BIOS and UEFI boot loaders, drivers and the FNU 1.3 userspace.
+      The project is distributed under the BSD 3-Clause License.
     </p>
 
     <div class="notice">
-      <strong>Development software.</strong> The current baseline is Core 0.2.0-dev.
+      <strong>Development software.</strong>
       It is not production-ready and must not be exposed to an untrusted network or used
       for confidential data.
     </div>
 
-    <h2>Honestly, I don't know what to write here.</h2>
-    
-		<p>I wrote this whole text after playing Postal 2. My nerves are a bit shot after that game. Also, we were advised not to use em-dashes, so we’ll be using hyphens instead... Nothing but minuses!</p>
-
-    <div class="box">
-      <p>
-       		FNU/OpenProninx does not use components containing GPL-licensed code. For the sake of our mental health.
-      </p>
-    </div>
+    <h2>What changed since 0.2.0</h2>
+    <ul>
+      <li><a href="networking.html#ipv6">IPv6 networking</a> now includes
+        automatic and static configuration, AAAA lookups, ICMPv6 and IPv6
+        connections in the SSH client.</li>
+      <li><a href="networking.html#neighbors">Network diagnostics</a> show
+        TCP and UDP sockets, ARP entries and IPv6 neighbors with their states.</li>
+      <li><a href="networking.html#sftp">SFTP version 3</a> lets you transfer
+        files with the FNU client or an OpenSSH client connected to OpenProninx.</li>
+      <li><a href="fnu.html#cpp">The C preprocessor</a> ships as
+        <code>cpp</code> and <code>libcpp.a</code>, with a token API for compiler
+        front ends and system headers under <code>/usr/include</code>.</li>
+    </ul>
+    <p><a href="download.html">Build and run OpenProninx</a> or read the
+      <a href="handbook.html">system handbook</a>.</p>
   </main>
 
   <!-- Footer -->

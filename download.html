@@ -24,7 +24,7 @@
 
     <h2>Getting Source</h2>
     <ul>
-      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub Mirror</a></li>
+      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub</a></li>
     </ul>
 
     <h2>OpenProninx Resources</h2>
@@ -41,15 +41,25 @@
 
   <!-- Main Content -->
   <main id="content">
-    <h1>Build and Run</h1>
-
-
-    <pre>
-bmake ci
-
-# Launch QEMU under BIOS with hybrid GPT image
-bmake qemu
-    </pre>
+    <h1>Build and Run OpenProninx 0.2.3</h1>
+    <p>
+      Build on a host with <code>bmake</code>, Clang, LLD, LLVM tools
+      and a UFS2-capable <code>makefs</code>. Use QEMU for testing and
+      OVMF for UEFI boot.
+    </p>
+    <p>On Linux, build the bundled <code>makefs</code> from the source tree.
+      The Debian/Ubuntu 20190105 package writes the UFS2 superblock at the
+      wrong offset for the OpenProninx loader.</p>
+    <pre>git clone https://github.com/VyacheslavKTZR/openproninx.git
+cd openproninx
+make -C makefs USE_HAMMER2=0 USE_EXFAT=0
+bmake
+bmake qemu</pre>
+    <p>
+      The build writes <code>obj/PRONINX.img</code> and <code>obj/fs.img</code>.
+      Use <code>bmake qemu-uefi</code> for UEFI or <code>bmake ci</code>
+      to build and run the smoke test.
+    </p>
 
     <h2>Image and QEMU knobs</h2>
     <p>
@@ -60,8 +70,8 @@ bmake qemu
       <code>VBE_WIDTH</code> / <code>VBE_HEIGHT</code> to force a framebuffer
       size, and <code>QEMU_EXTRA_OPTS=</code> for extra devices.
     </p>
-    <pre># 4 CPUs, a smaller root, and a forced framebuffer
-bmake qemu ROOT_MB=192 CPUS=4 VBE_WIDTH=1600 VBE_HEIGHT=900</pre>
+    <pre># 4 CPUs and a forced framebuffer
+bmake qemu CPUS=4 VBE_WIDTH=1600 VBE_HEIGHT=900</pre>
 
 
   </main>

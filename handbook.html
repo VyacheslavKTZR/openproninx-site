@@ -23,7 +23,7 @@
 
     <h2>Getting Source</h2>
     <ul>
-      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub Mirror</a></li>
+      <li><a href="https://github.com/VyacheslavKTZR/openproninx">GitHub</a></li>
     </ul>
 
     <h2>OpenProninx Resources</h2>
@@ -39,15 +39,15 @@
   <main id="content">
     <h1>OpenProninx Handbook</h1>
     <p>
-      This handbook describes <strong>FNU/OpenProninx Core 0.2.0-dev</strong>
+      This handbook describes <strong>FNU/OpenProninx 0.2.3</strong>
       as implemented in the source tree (<code>inc/product.h</code>):
       architecture, build and run workflow, system-call ABI, kernel subsystems,
-      storage, networking, init and services, and the FNU userspace with FNUPKG (NEW!!!).
+      storage, networking, init and services, and the FNU userspace with FNUPKG.
       Facts below follow the code; the older prose under <code>doc/</code> may lag behind.
     </p>
 
     <div class="notice">
-      <strong>Development baseline.</strong> Core 0.2.0-dev is not production-ready.
+      <strong>Development baseline.</strong> 0.2.3 is not production-ready.
       Do not expose it to an untrusted network or store confidential data on it.
       Default credentials are for throwaway images only - change them.
     </div>
@@ -61,10 +61,10 @@
       drivers, storage, networking, graphics, and userspace.
     </p>
     <p>
-      <strong>FNU (Foundry Not Unix)</strong> is the userspace written for it -
+      <strong>FNU 1.3</strong> is the userspace written for it -
       <code>init</code>, the supervisor <code>fnusvc</code>, shell, utilities,
       libraries (<code>libc</code>, <code>libfnu</code>, <code>libm</code>,
-      <code>libcrypt</code>, <code>libutil</code>, <code>libssh</code>). FNU is
+      <code>libcrypt</code>, <code>libutil</code>, <code>libssh</code>, <code>libcpp</code>). FNU is
       not a GNU replacement, not a compatibility layer, and not an OS by itself.
       No component is under GPL/LGPL.
     </p>
@@ -84,7 +84,7 @@
         <tr><td><code>inc/</code></td><td>Public system headers: <code>syscall.h</code>, <code>fnu.h</code>, <code>abi.h</code>, errors</td></tr>
         <tr><td><code>include/</code></td><td>POSIX-facing userspace headers for <code>libc</code></td></tr>
         <tr><td><code>lib/</code></td><td><code>libc</code>, <code>libfnu</code>, <code>libm</code>, crypt, util, CRT</td></tr>
-        <tr><td><code>user/</code></td><td>FNU utilities (~127 C programs): sh, ls, vi, ssh, init, doas, ...</td></tr>
+        <tr><td><code>user/</code></td><td>FNU programs including sh, ls, vi, ssh, sftp, netstat, cpp, init and doas</td></tr>
         <tr><td><code>etc/</code></td><td>System config: init, rc.d, accounts, filesystems, sysctl</td></tr>
         <tr><td><code>tests/</code></td><td>Kernel/userspace tests run by <code>tests/run</code></td></tr>
         <tr><td><code>tools/</code></td><td><code>mkimg</code>, <code>mkimage.sh</code>, QEMU runners, smoke test</td></tr>
@@ -97,12 +97,13 @@
     <ul>
       <li><code>bmake</code> (BSD make)</li>
       <li><code>clang</code>, <code>lld</code>, LLVM binutils (<code>llvm-ar</code>, <code>llvm-objcopy</code>, ...)</li>
-      <li><code>makefs</code> with FFS/UFS2 support (FreeBSD/NetBSD port; without it the root partition stays empty and a ramdisk is used)</li>
+      <li><code>makefs</code> with UFS2 support. Use the <a href="download.html">bundled build</a> on Linux.</li>
       <li>QEMU (<code>qemu-system-x86_64</code>) for <code>bmake qemu</code>; OVMF for UEFI</li>
       <li>Optional: <code>clang-format</code>, <code>lldb</code>/<code>gdb</code>, host <code>yacc</code> for awk</li>
     </ul>
     <p>Common targets (from the top-level <code>Makefile</code>):</p>
     <pre>
+make -C makefs USE_HAMMER2=0 USE_EXFAT=0  # bundled host makefs
 bmake              # default: obj/PRONINX.img + obj/fs.img
 bmake -j$(nproc)   # parallel build
 bmake ci           # build, assert images non-empty, smoke test
@@ -201,7 +202,7 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
     </p>
     <p>
       Numbers: <code>inc/syscall.h</code> (<code>NSYSCALL</code> 128 slots;
-      98 are assigned). Signatures: <code>inc/fnu.h</code>. Structures and
+      100 are assigned). Signatures: <code>inc/fnu.h</code>. Structures and
       constants: <code>inc/abi.h</code>, <code>open.h</code>, <code>stat.h</code>,
       <code>signal.h</code>, <code>dirent.h</code>, <code>error.h</code>.
       POSIX sits on top in <code>libc</code>; <code>tests/fnuonly.c</code>
@@ -215,7 +216,7 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
     <h3>Full system-call table</h3>
     <p>
       Numbers from <code>inc/syscall.h</code>, signatures from
-      <code>inc/fnu.h</code>. All paths: 98 assigned calls, 128 slots
+      <code>inc/fnu.h</code>. All paths: 100 assigned calls, 128 slots
       (<code>NSYSCALL</code>); unlisted numbers are unused.
       Userspace name is <code>fnu_*</code>; libc may wrap these as POSIX.
     </p>
@@ -350,7 +351,7 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
         <tr><th>#</th><th>Name</th><th>Signature</th><th>Notes</th></tr>
       </thead>
       <tbody>
-        <tr><td>90</td><td><code>socket</code></td><td><code>int fnu_socket(int domain, int type, int protocol)</code></td><td><code>FNU_NET_INET</code> / <code>FNU_NET_LOCAL</code></td></tr>
+        <tr><td>90</td><td><code>socket</code></td><td><code>int fnu_socket(int domain, int type, int protocol)</code></td><td><code>FNU_NET_INET</code>, <code>FNU_NET_INET6</code>, <code>FNU_NET_LOCAL</code></td></tr>
         <tr><td>91</td><td><code>socketpair</code></td><td><code>int fnu_socketpair(int domain, int type, int protocol, int fds[2])</code></td><td>connected local pair</td></tr>
         <tr><td>92</td><td><code>bind</code></td><td><code>int fnu_bind(int fd, const void *addr, int len)</code></td><td>port 0 picks one</td></tr>
         <tr><td>93</td><td><code>listen</code></td><td><code>int fnu_listen(int fd, int backlog)</code></td><td>listen backlog</td></tr>
@@ -378,6 +379,7 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
         <tr><td>114</td><td><code>netinfo</code></td><td><code>int fnu_netinfo(struct fnu_ifinfo *buf, int capacity)</code></td><td>interfaces; capacity 0 → count</td></tr>
         <tr><td>115</td><td><code>netconfig</code></td><td><code>int fnu_netconfig(struct fnu_ifconfig *config)</code></td><td>static address or DHCP lease; root</td></tr>
         <tr><td>116</td><td><code>flock</code></td><td><code>int fnu_flock(int fd, int op)</code></td><td>file lock</td></tr>
+        <tr><td>117</td><td><code>netconfig6</code></td><td><code>int fnu_netconfig6(const struct fnu_ifconfig6 *config)</code></td><td>static IPv6 or automatic configuration, root</td></tr>
         <tr><td>118</td><td><code>rtctime</code></td><td><code>int fnu_rtctime(struct fnu_rtctime *t)</code></td><td>broken-down RTC wall clock</td></tr>
         <tr><td>119</td><td><code>gettime</code></td><td><code>int fnu_gettime(struct fnu_timespec *t, int which)</code></td><td>WALL or UPTIME; optional GRAIN step</td></tr>
         <tr><td>120</td><td><code>random</code></td><td><code>int fnu_random(void *buf, size_t len)</code></td><td>at most 256 bytes per call</td></tr>
@@ -387,6 +389,7 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
         <tr><td>124</td><td><code>sendsyslog</code></td><td><code>int fnu_sendsyslog(const char *buf, size_t len, int flags)</code></td><td>to syslogd; <code>FNU_LOG_CONSOLE</code></td></tr>
         <tr><td>125</td><td><code>settime</code></td><td><code>int fnu_settime(const struct fnu_timespec *now)</code></td><td>clock + RTC; root</td></tr>
         <tr><td>126</td><td><code>slewtime</code></td><td><code>int fnu_slewtime(const struct fnu_timespec *delta, struct fnu_timespec *left)</code></td><td>adjtime-style slew, ±5000 ppm</td></tr>
+        <tr><td>127</td><td><code>nettable</code></td><td><code>int fnu_nettable(struct fnu_netentry *buf, int capacity)</code></td><td>TCP, UDP, neighbors and static IPv6 configuration. Returns the total row count.</td></tr>
       </tbody>
     </table>
 
@@ -396,7 +399,7 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
         (open/read/tcp_*). That layout is gone. Use
         <code>inc/syscall.h</code> + <code>inc/fnu.h</code> as the source of truth;
         sockets are FD-based (90-101), not a separate TCP/UDP syscall family.
-        <code>doc/</code> may lag - trust the headers.
+        See <code>doc/ABI.md</code> for the current ABI.
       </p>
     </div>
 
@@ -487,7 +490,7 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
       <tbody>
         <tr><td>ESP</td><td>FAT32, label <code>FNUESP</code></td><td>UEFI loader, kernel, ramdisk</td></tr>
         <tr><td><code>fnu-boot</code></td><td><code>7B589DA3-BDC2-4F6C-8028-FC43D46C5953</code></td><td>BIOS stage2 (legacy boot attr)</td></tr>
-        <tr><td><code>fnu-root</code></td><td>UFS2 Linux filesystem GUID</td><td>Root FS built with <code>makefs</code> when available</td></tr>
+        <tr><td><code>fnu-root</code></td><td>UFS2 Linux filesystem GUID</td><td>Root FS built with <code>makefs</code></td></tr>
         <tr><td><code>fnu-swap</code></td><td>swap GUID</td><td>Swap / durable dmesg spill (optional size)</td></tr>
       </tbody>
     </table>
@@ -540,25 +543,29 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
     </p>
 
     <h2 id="network">Networking</h2>
+    <p>
+      lwIP 2.2.1 runs under <code>netlock</code> with <code>NO_SYS</code>.
+      Ethernet drivers include Intel e1000, Realtek re and legacy PCI
+      VirtIO-Net. Loopback frames pass through the netisr thread.
+    </p>
     <ul>
-      <li>Stack: <strong>lwIP 2.2.1</strong> (<code>third_party/lwip</code> +
-        <code>kern/net/lwip/</code>), NO_SYS + <code>netlock</code>,
-        netisr for loopback.</li>
-      <li>DHCP, ARP, IPv4, ICMP, UDP, TCP; DNS and ping helpers in userspace
-        (<code>resolve</code>, <code>ping</code>, <code>fnu_resolve</code>).</li>
-      <li>Drivers: e1000 (FreeBSD-compatible ID set), re (RTL81xx/8168),
-        virtio-net legacy PCI.</li>
-      <li>Sockets are file descriptors: <code>socket</code>…
-        <code>sockopt_get</code>; domains <code>FNU_NET_INET</code> /
-        <code>FNU_NET_LOCAL</code>. Raw ICMP needs root; setuid
-        <code>ping</code> drops privs after open.</li>
-      <li>Userspace: <code>netinfo</code>, <code>netconfig</code>,
-        <code>netecho</code>, <code>ping</code>, <code>resolve</code>,
-        <code>ssh</code>, <code>sshd</code>, <code>ssh-keygen</code>.</li>
-      <li>SSH-2 client/server in <code>user/ssh/</code> (OpenBSD crypto:
-        curve25519, ed25519, chacha20-poly1305); host key on first start;
-        no agent forwarding, no scp yet.</li>
+      <li>IPv4 uses DHCP or manual configuration. IPv6 supports SLAAC,
+        stateless DHCPv6 for DNS and static addresses with a prefix, gateway
+        and DNS. <code>netinfo</code> shows interfaces and addresses.</li>
+      <li>Socket families include <code>FNU_NET_INET</code>,
+        <code>FNU_NET_INET6</code> and <code>FNU_NET_LOCAL</code>.
+        Raw ICMP and ICMPv6 require root. The setuid <code>ping</code>
+        utility drops privileges after opening its socket.</li>
+      <li><code>fnu_resolve()</code> and <code>fnu_resolve6()</code>
+        handle literals, <code>/etc/hosts</code> and DNS A or AAAA records.
+        <code>netecho</code> supports TCP and UDP with either address family.</li>
+      <li><code>netstat</code> lists sockets. <code>netstat neighbors</code>
+        reads ARP and IPv6 Neighbor Discovery entries from the kernel.</li>
+      <li>The SSH-2 client supports IPv6. The IPv4 SSH server provides the
+        SFTP version 3 subsystem and runs it under the authenticated account.
+        The <code>sftp</code> client reuses SSH authentication and host keys.</li>
     </ul>
+    <p><a href="networking.html">Network configuration and command examples</a></p>
 
     <h2 id="video">Console, video, input</h2>
     <ul>
@@ -611,22 +618,28 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
         <code>fnudate</code>, <code>fnuman</code> (man), ...</li>
       <li><strong>Libraries:</strong> libc (POSIX + more), libfnu (raw ABI +
         tables/resolve), libm, libcrypt, libutil, libssh crypto.</li>
-      <li><strong>PM:</strong>fnupkg (a.k.a fpkg)</li>
+      <li><strong>C preprocessor.</strong> <a href="fnu.html#cpp"><code>cpp</code></a>
+        and <code>libcpp.a</code> provide a C11 subset and a token API.
+        System headers are installed under <code>/usr/include</code>.</li>
+      <li><strong>Package manager.</strong> <code>fnupkg</code></li>
     </ul>
 
     <h2 id="fnupkg">FNUPKG</h2>
-    Repo: https://foundry-repo.522368.xyz/
-    fnupkg update - update repos
-    fnupkg install [package] - install a package 
-    fnupkg remove - deinstall package
+    <p>
+      The first matching package in <code>/etc/fnupkg.conf</code> wins.
+      The local repository at <code>/usr/share/fnupkg/repo</code> works
+      offline. Remote HTTP repositories can pin the index by SHA-256.
+    </p>
+    <pre>fnupkg repo list
+fnupkg update
+fnupkg install package
+fnupkg remove package</pre>
 
-    
-    
     <h2 id="tests">Tests and CI</h2>
     <ul>
       <li><code>tests/</code>: process, VM, FD, pipe, pthread/futex, event,
         socket, inet, FS torture, hibernate, pledge/unveil, pty, SSH, etc.</li>
-      <li>In-guest: <code>/usr/tests/run</code> (or named tests).</li>
+      <li>In-guest: <code>/usr/tests/run</code> or <code>/usr/tests/run inettest inet6test sshtest cpptest</code>.</li>
       <li>Host: <code>bmake smoke</code> / <code>bmake ci</code>.</li>
       <li>GitHub Actions (<code>.github/workflows/build.yml</code>): install
         toolchain, build makefs, <code>bmake ci</code>, upload
@@ -636,7 +649,7 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
 
     <h2 id="security">Security status</h2>
     <ul>
-      <li>Baseline <strong>0.2.0-dev is a development image</strong>: no verified
+      <li>Baseline <strong>0.2.3 is a development image</strong>: no verified
         boot, no signed updates, no privilege separation in sshd, no encrypted
         root, no full audit trail.</li>
       <li>Present building blocks: pledge/unveil, wheel/doas, bcrypt accounts,
@@ -648,7 +661,7 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
         not in public issues, until a dedicated policy is published.</li>
     </ul>
 
-    <h3 id="security-verified">What the 0.2.0 tree actually implements</h3>
+    <h3 id="security-verified">Security features in 0.2.3</h3>
     <ul>
       <li><strong>Package integrity.</strong> <code>fnupkg</code> hashes every
         installed file and each repository index with SHA-256, and a repository
@@ -659,7 +672,7 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
       <li><strong>sshd.</strong> Runs only as root, accepts passwords and
         ed25519 public keys (<code>~/.ssh/authorized_keys</code>), forks one
         process per connection and drops to the user's uid/gid in the child
-        before running the shell. There is no separate unprivileged monitor, so
+        before running the shell or SFTP subsystem. There is no separate unprivileged monitor, so
         this is not OpenSSH-style privilege separation.</li>
       <li><strong>Kernel sandboxing and accounts.</strong> OpenBSD-style
         <code>pledge</code> and <code>unveil</code> are enforced in
@@ -669,10 +682,7 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
       <li><strong>Not present.</strong> No verified or signed boot, no signed
         packages or updates, no encrypted root, and no audit trail.</li>
     </ul>
-    <p>
-      The prose in <code>SECURITY.md</code> in the source repo predates the
-      0.2.0 tree; where it disagrees with the list above, the code is current.
-    </p>
+    <p>See the <a href="https://github.com/VyacheslavKTZR/openproninx/blob/main/SECURITY.md">security policy</a> for reporting instructions.</p>
 
     <h2 id="quickref">Quick reference</h2>
     <pre>
@@ -689,6 +699,9 @@ bmake qemu-uefi
 fnufetch
 services status
 netinfo
+netstat neighbors
+resolve -6 localhost
+cpp -P main.c
 df
 top
 dmesg
@@ -709,7 +722,7 @@ dd if=obj/PRONINX.img of=/dev/sdX bs=4M conv=fsync
   </main>
 
   <footer id="footer">
-    (C) OpenProninx Contributors. - OpenProninx Core 0.2.0-dev handbook
+    (C) OpenProninx Contributors. - OpenProninx 0.2.3 handbook
   </footer>
 
 </body>
