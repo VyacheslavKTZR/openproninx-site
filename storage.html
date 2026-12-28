@@ -89,6 +89,28 @@
       <code>/usr/include</code> and <code>/usr/lib/libcpp.a</code>.
     </p>
 
+    <h2 id="latency">Disk latency</h2>
+    <p>
+      Run <code>sysctl -a</code> to find the <code>hw.disk</code> entries
+      for each disk. For an NVMe disk named <code>sd0</code>, use
+      the following commands.
+    </p>
+    <pre>sysctl hw.disk.sd0.read hw.disk.sd0.write hw.disk.sd0.fsync
+sysctl hw.disk.sd0.slot hw.disk.sd0.command</pre>
+    <p>
+      Each entry reports the count, errors and p50, p95 and p99 in
+      microseconds since the disk was published. Percentiles are rounded
+      up to histogram bounds. A zero count means no samples.
+    </p>
+    <ul>
+      <li><code>read</code> and <code>write</code> measure physical requests,
+        including requests forwarded from partitions. Cache hits issue no disk I/O.</li>
+      <li><code>fsync</code> covers filesystem synchronization and the disk flush.</li>
+      <li>On NVMe, <code>slot</code> counts only submissions that waited for
+        a free slot. <code>command</code> measures individual commands from
+        submission to completion processing, including flushes.</li>
+    </ul>
+
     <h2>Current implementation</h2>
 
     <p>
@@ -101,7 +123,7 @@
 
   <!-- Footer -->
   <footer id="footer">
-    Copyright OpenProninx Contributors. - OpenProninx 0.2.3 documentation
+    Copyright OpenProninx Contributors. - OpenProninx 0.2.4 documentation
   </footer>
 
 </body>

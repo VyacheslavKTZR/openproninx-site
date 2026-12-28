@@ -41,11 +41,11 @@
   <!-- Main Content -->
   <main id="content">
     <div id="banner">
-      <img src="banner.jpg" width="1280" height="720" alt="OpenProninx 0.2.3 update with fireworks over a snowy town">
+      <img src="banner.png" width="1675" height="939" alt="OpenProninx 0.2.4 fireworks above a snowy town, with a capybara in a Santa hat">
     </div>
 
 
-    <h1>FNU / OpenProninx 0.2.3</h1>
+    <h1>FNU / OpenProninx 0.2.4</h1>
 
     <p>
       OpenProninx is an independent x86-64 operating system with its own kernel,
@@ -59,18 +59,22 @@
       for confidential data.
     </div>
 
-    <h2>What changed since 0.2.0</h2>
+    <h2>What changed in 0.2.4</h2>
     <ul>
-      <li><a href="networking.html#ipv6">IPv6 networking</a> now includes
-        automatic and static configuration, AAAA lookups, ICMPv6 and IPv6
-        connections in the SSH client.</li>
-      <li><a href="networking.html#neighbors">Network diagnostics</a> show
-        TCP and UDP sockets, ARP entries and IPv6 neighbors with their states.</li>
-      <li><a href="networking.html#sftp">SFTP version 3</a> lets you transfer
-        files with the FNU client or an OpenSSH client connected to OpenProninx.</li>
-      <li><a href="fnu.html#cpp">The C preprocessor</a> ships as
-        <code>cpp</code> and <code>libcpp.a</code>, with a token API for compiler
-        front ends and system headers under <code>/usr/include</code>.</li>
+      <li>The <a href="handbook.html#boot-menu">BIOS and UEFI boot menu</a>
+        uses the capybara from <code>fnufetch</code>. Choose a boot mode,
+        switch between the disk and RAM disk, or open the loader prompt.</li>
+      <li><a href="storage.html#latency">Disk latency statistics</a> show
+        operation counts, errors and p50, p95 and p99 in microseconds.
+        NVMe reports queue waits and command completion times separately.</li>
+      <li>UFS2 and FAT32 propagate write failures to applications.
+        The kernel keeps failed writes queued for retry and reserves memory
+        for recovery when allocations fail.</li>
+      <li>Buffer cache groups have separate locks. NVMe uses multiple queues
+        when the controller supports them, and positioned disk I/O can run
+        concurrently on disjoint ranges.</li>
+      <li><a href="networking.html#udp">UDP receive queues</a> have per-socket
+        locks. Local delivery can reuse a packet without a second payload copy.</li>
     </ul>
     <p><a href="download.html">Build and run OpenProninx</a> or read the
       <a href="handbook.html">system handbook</a>.</p>

@@ -48,6 +48,15 @@
       (<code>vtnet0</code>).
     </p>
 
+    <h2 id="udp">UDP delivery</h2>
+    <p>
+      Each datagram socket protects its own receive queue. UDP senders
+      prepare private packets before taking <code>netlock</code>. A
+      single-use loopback packet can pass to the receiver without a second
+      payload copy. Shared, borrowed and chained packets use a private copy.
+      <code>MSG_PEEK</code> keeps a reference until the reader finishes.
+    </p>
+
     <h2 id="ipv6">IPv6 configuration</h2>
     <p>
       Each interface creates a link-local address. Router advertisements
@@ -114,7 +123,7 @@ sftp&gt; quit</pre>
 
   <!-- Footer -->
   <footer id="footer">
-    (C) OpenProninx Contributors. - OpenProninx 0.2.3 documentation
+    (C) OpenProninx Contributors. - OpenProninx 0.2.4 documentation
   </footer>
 
 </body>

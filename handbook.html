@@ -39,7 +39,7 @@
   <main id="content">
     <h1>OpenProninx Handbook</h1>
     <p>
-      This handbook describes <strong>FNU/OpenProninx 0.2.3</strong>
+      This handbook describes <strong>FNU/OpenProninx 0.2.4</strong>
       as implemented in the source tree (<code>inc/product.h</code>):
       architecture, build and run workflow, system-call ABI, kernel subsystems,
       storage, networking, init and services, and the FNU userspace with FNUPKG.
@@ -47,7 +47,7 @@
     </p>
 
     <div class="notice">
-      <strong>Development baseline.</strong> 0.2.3 is not production-ready.
+      <strong>Development baseline.</strong> 0.2.4 is not production-ready.
       Do not expose it to an untrusted network or store confidential data on it.
       Default credentials are for throwaway images only - change them.
     </div>
@@ -503,7 +503,9 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
         <code>/etc/filesystems</code>; else ramdisk; else <code>mountroot&gt;</code>.</li>
       <li>Stable device names: <code>/dev/part-by-uuid/</code>,
         <code>/dev/fs-by-label/</code>, <code>/dev/serno/...</code>.</li>
-      <li>Buffer cache ~1/16 RAM, 4.4BSD queues, 64 KB MAXPHYS, delayed writes.</li>
+      <li>The buffer cache uses per-group locks and free lists. Transfers
+        respect <code>MAXPHYS</code> and device limits. See
+        <a href="storage.html#latency">disk latency statistics</a>.</li>
       <li>Tools in userspace: <code>newfs</code>, <code>fsck</code>,
         <code>fsck_ffs</code>, <code>fsck_msdos</code>, <code>mount</code>,
         <code>umount</code>, <code>df</code>, <code>swapctl</code>.</li>
@@ -542,9 +544,27 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
       asks at <code>mountroot&gt;</code> (<code>kern/storage.c</code>).
     </p>
 
+    <h3 id="boot-menu">Boot menu</h3>
+    <p>
+      Use Up and Down to select an entry and Enter to confirm, or press
+      its number. Press <code>s</code> for single-user mode or Escape for
+      the loader prompt. The default countdown is three seconds.
+      Set <code>autoboot_delay</code> in <code>/boot/loader.conf</code>
+      to change it. A negative delay or <code>NO</code> skips the menu.
+    </p>
+    <p>
+      Console, root and boot options apply to the current boot. Choosing
+      RAM disk starts the live image and changes are lost on reboot.
+      The prompt accepts <code>boot</code>, <code>single</code>,
+      <code>menu</code>, <code>reboot</code>, <code>show</code> and
+      <code>set name=value</code>.
+    </p>
+
     <h2 id="network">Networking</h2>
     <p>
-      lwIP 2.2.1 runs under <code>netlock</code> with <code>NO_SYS</code>.
+      With <code>NO_SYS</code>, <code>netlock</code> protects shared lwIP
+      protocol state. <a href="networking.html#udp">UDP sockets</a> protect
+      their receive queues individually.
       Ethernet drivers include Intel e1000, Realtek re and legacy PCI
       VirtIO-Net. Loopback frames pass through the netisr thread.
     </p>
@@ -649,7 +669,7 @@ fnupkg remove package</pre>
 
     <h2 id="security">Security status</h2>
     <ul>
-      <li>Baseline <strong>0.2.3 is a development image</strong>: no verified
+      <li>Baseline <strong>0.2.4 is a development image</strong>: no verified
         boot, no signed updates, no privilege separation in sshd, no encrypted
         root, no full audit trail.</li>
       <li>Present building blocks: pledge/unveil, wheel/doas, bcrypt accounts,
@@ -661,7 +681,7 @@ fnupkg remove package</pre>
         not in public issues, until a dedicated policy is published.</li>
     </ul>
 
-    <h3 id="security-verified">Security features in 0.2.3</h3>
+    <h3 id="security-verified">Security features in 0.2.4</h3>
     <ul>
       <li><strong>Package integrity.</strong> <code>fnupkg</code> hashes every
         installed file and each repository index with SHA-256, and a repository
@@ -722,7 +742,7 @@ dd if=obj/PRONINX.img of=/dev/sdX bs=4M conv=fsync
   </main>
 
   <footer id="footer">
-    (C) OpenProninx Contributors. - OpenProninx 0.2.3 handbook
+    (C) OpenProninx Contributors. - OpenProninx 0.2.4 handbook
   </footer>
 
 </body>

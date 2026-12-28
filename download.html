@@ -41,7 +41,7 @@
 
   <!-- Main Content -->
   <main id="content">
-    <h1>Build and Run OpenProninx 0.2.3</h1>
+    <h1>Build and Run OpenProninx 0.2.4</h1>
     <p>
       Build on a host with <code>bmake</code>, Clang, LLD, LLVM tools
       and a UFS2-capable <code>makefs</code>. Use QEMU for testing and
@@ -59,6 +59,13 @@ bmake qemu</pre>
       The build writes <code>obj/PRONINX.img</code> and <code>obj/fs.img</code>.
       Use <code>bmake qemu-uefi</code> for UEFI or <code>bmake ci</code>
       to build and run the smoke test.
+    </p>
+
+    <p>
+      The <a href="handbook.html#boot-menu">boot menu</a> lets you select
+      the disk or live RAM disk for this session. Use
+      <a href="storage.html#latency">disk latency statistics</a> after boot
+      to check I/O counts, errors and percentiles.
     </p>
 
     <h2>Image and QEMU knobs</h2>
