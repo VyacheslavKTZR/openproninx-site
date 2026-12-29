@@ -50,9 +50,16 @@
         4 Virtual Terminals, userspace, and QEMU/bare-metal images.
       </dd>
 
+      <dt>Can I install without a network connection?</dt>
+      <dd>
+        Yes. Run <code>bmake qemu</code>, select Start installation and choose
+        Easy install. The system uses DHCP when a network is available.
+        See the <a href="download.html#installer">installation guide</a>.
+      </dd>
+
       <dt>Is it ready for production?</dt>
       <dd>
-        No. 0.2.4 is a development baseline. Keep the image on a trusted network
+        No. 0.2.5 is a development baseline. Keep the image on a trusted network
         and keep confidential data off it.
       </dd>
 
@@ -80,7 +87,7 @@
       <dd>
         The <a href="networking.html">network stack</a> supports IPv4 and IPv6,
         TCP, UDP, ICMP and ICMPv6. SSH and SFTP clients can connect over both
-        address families. The bundled server listens on IPv4, accepts passwords
+        address families. The installer leaves SSH disabled. When enabled, the server listens on IPv4, accepts passwords
         and public keys, and provides an SFTP version 3 subsystem.
       </dd>
 

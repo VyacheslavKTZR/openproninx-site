@@ -41,11 +41,11 @@
   <!-- Main Content -->
   <main id="content">
     <div id="banner">
-      <img src="banner.png" width="1675" height="939" alt="OpenProninx 0.2.4 fireworks above a snowy town, with a capybara in a Santa hat">
+      <img src="banner.png" width="1675" height="939" alt="OpenProninx 0.2.5 in fireworks above a snowy waterfront with a capybara in a Santa hat">
     </div>
 
 
-    <h1>FNU / OpenProninx 0.2.4</h1>
+    <h1>FNU / OpenProninx 0.2.5</h1>
 
     <p>
       OpenProninx is an independent x86-64 operating system with its own kernel,
@@ -59,6 +59,17 @@
       for confidential data.
     </div>
 
+    <h2>What changed in 0.2.5</h2>
+    <ul>
+      <li>Run <code>bmake qemu</code> to open the <a href="download.html#installer">new installer</a>.
+        Start installation, open a shell or reboot from the welcome screen.</li>
+      <li>Easy install works offline and uses DHCP when available. Custom install
+        lets you choose a network interface and enter static IPv4 settings.</li>
+      <li>The installer checks the copied data, assigns new disk and filesystem IDs
+        and saves your hostname and root password. SSH starts disabled.</li>
+      <li>Boot modules now reserve memory before the kernel allocates its caches.
+        The VirtIO GPU driver uses dedicated buffers for display commands.</li>
+    </ul>
     <h2>What changed in 0.2.4</h2>
     <ul>
       <li>The <a href="handbook.html#boot-menu">BIOS and UEFI boot menu</a>

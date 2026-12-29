@@ -39,7 +39,7 @@
   <main id="content">
     <h1>OpenProninx Handbook</h1>
     <p>
-      This handbook describes <strong>FNU/OpenProninx 0.2.4</strong>
+      This handbook describes <strong>FNU/OpenProninx 0.2.5</strong>
       as implemented in the source tree (<code>inc/product.h</code>):
       architecture, build and run workflow, system-call ABI, kernel subsystems,
       storage, networking, init and services, and the FNU userspace with FNUPKG.
@@ -47,7 +47,7 @@
     </p>
 
     <div class="notice">
-      <strong>Development baseline.</strong> 0.2.4 is not production-ready.
+      <strong>Development baseline.</strong> 0.2.5 is not production-ready.
       Do not expose it to an untrusted network or store confidential data on it.
       Default credentials are for throwaway images only - change them.
     </div>
@@ -98,7 +98,7 @@
       <li><code>bmake</code> (BSD make)</li>
       <li><code>clang</code>, <code>lld</code>, LLVM binutils (<code>llvm-ar</code>, <code>llvm-objcopy</code>, ...)</li>
       <li><code>makefs</code> with UFS2 support. Use the <a href="download.html">bundled build</a> on Linux.</li>
-      <li>QEMU (<code>qemu-system-x86_64</code>) for <code>bmake qemu</code>; OVMF for UEFI</li>
+      <li>QEMU (<code>qemu-system-x86_64</code> and <code>qemu-img</code>) for <code>bmake qemu</code>; OVMF for UEFI</li>
       <li>Optional: <code>clang-format</code>, <code>lldb</code>/<code>gdb</code>, host <code>yacc</code> for awk</li>
     </ul>
     <p>Common targets (from the top-level <code>Makefile</code>):</p>
@@ -107,14 +107,17 @@ make -C makefs USE_HAMMER2=0 USE_EXFAT=0  # bundled host makefs
 bmake              # default: obj/PRONINX.img + obj/fs.img
 bmake -j$(nproc)   # parallel build
 bmake ci           # build, assert images non-empty, smoke test
-bmake qemu         # BIOS boot, virtio-vga, e1000 user net, serial mon:stdio
-bmake qemu-uefi    # same image under UEFI (OVMF)
+bmake installer    # build obj/INSTALL.img
+bmake qemu         # installer and persistent NVMe disk
+bmake qemu-disk    # boot the installed disk without the installer
+bmake qemu-live    # boot the evaluation image
+bmake qemu-uefi    # evaluation image under UEFI (OVMF)
 bmake smoke        # tools/smoke-qemu.sh: boot, login, FS torture, shutdown
 bmake qemu-debug   # QEMU paused with GDB stub on tcp::12345
 bmake lldb         # attach lldb to that stub
 bmake font SPLEEN=&lt;dir&gt;   # rebuild kern/font_spleen.c from Spleen BDF
 bmake format       # clang-format on boot/ kern/ inc/ lib/ user/
-bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
+bmake clean        # remove obj/ including qemu-disk.img, qemu.log and generated vectors.S
     </pre>
     <p>
       QEMU knobs: <code>CPUS=2</code> (default SMP), <code>VBE_WIDTH</code> /
@@ -128,6 +131,20 @@ bmake clean        # remove obj/, .gdbinit, qemu.log, generated vectors.S
         The same hybrid GPT image boots from BIOS and from UEFI.
       </p>
     </div>
+
+    <h3 id="installer">Installing OpenProninx</h3>
+    <p>
+      Follow the <a href="download.html#installer">QEMU installation guide</a>
+      or boot <code>obj/INSTALL.img</code> from USB on BIOS or UEFI. The installer
+      runs from a RAM disk and requires a separate target at least as large as the image.
+      Confirming installation overwrites the entire target. Root and swap sizes
+      follow the build settings. Remaining space stays unallocated.
+    </p>
+    <p>
+      The installed system uses the root password you chose, skips the preset
+      administrator account and leaves SSH disabled. The defaults below apply to
+      <code>obj/PRONINX.img</code>.
+    </p>
 
     <h2 id="accounts">Accounts and first boot</h2>
     <ul>
@@ -669,7 +686,7 @@ fnupkg remove package</pre>
 
     <h2 id="security">Security status</h2>
     <ul>
-      <li>Baseline <strong>0.2.4 is a development image</strong>: no verified
+      <li>Baseline <strong>0.2.5 is a development image</strong>: no verified
         boot, no signed updates, no privilege separation in sshd, no encrypted
         root, no full audit trail.</li>
       <li>Present building blocks: pledge/unveil, wheel/doas, bcrypt accounts,
@@ -681,7 +698,7 @@ fnupkg remove package</pre>
         not in public issues, until a dedicated policy is published.</li>
     </ul>
 
-    <h3 id="security-verified">Security features in 0.2.4</h3>
+    <h3 id="security-verified">Security features in 0.2.5</h3>
     <ul>
       <li><strong>Package integrity.</strong> <code>fnupkg</code> hashes every
         installed file and each repository index with SHA-256, and a repository
@@ -709,9 +726,11 @@ fnupkg remove package</pre>
 # build &amp; run
 bmake ci
 bmake qemu
+bmake qemu-disk
+bmake qemu-live
 bmake qemu-uefi
 
-# after boot (image defaults; change them)
+# evaluation image defaults (change them)
 #   root / root
 #   first boot creates: admin / admin  (wheel -&gt; doas)
 
@@ -742,7 +761,7 @@ dd if=obj/PRONINX.img of=/dev/sdX bs=4M conv=fsync
   </main>
 
   <footer id="footer">
-    (C) OpenProninx Contributors. - OpenProninx 0.2.4 handbook
+    (C) OpenProninx Contributors. - OpenProninx 0.2.5 handbook
   </footer>
 
 </body>
