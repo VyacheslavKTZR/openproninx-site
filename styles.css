@@ -86,6 +86,17 @@ h2 {
   line-height: 1.2;
 }
 
+.previous-releases {
+  margin: 20px 0 14px;
+}
+
+.previous-releases summary {
+  cursor: pointer;
+  font-size: 21px;
+  font-weight: bold;
+  line-height: 1.2;
+}
+
 h3 {
   margin: 17px 0 5px;
   font-size: 17px;

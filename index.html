@@ -70,35 +70,37 @@
         Use <code>su -m</code> to keep the current directory and environment.</li>
       <li>The bundled <code>makefs</code> now builds without the GPL exFAT backend.</li>
     </ul>
-    <h2>Previous releases</h2>
-    <h3>OpenProninx 0.2.5</h3>
-    <ul>
-      <li>Run <code>bmake qemu</code> to open the <a href="download.html#installer">new installer</a>.
-        Start installation, open a shell or reboot from the welcome screen.</li>
-      <li>Easy install works offline and uses DHCP when available. Custom install
-        lets you choose a network interface and enter static IPv4 settings.</li>
-      <li>The installer checks the copied data, assigns new disk and filesystem IDs
-        and saves your hostname and root password. SSH starts disabled.</li>
-      <li>Boot modules now reserve memory before the kernel allocates its caches.
-        The VirtIO GPU driver uses dedicated buffers for display commands.</li>
-    </ul>
-    <h3>OpenProninx 0.2.4</h3>
-    <ul>
-      <li>The <a href="handbook.html#boot-menu">BIOS and UEFI boot menu</a>
-        uses the capybara from <code>fnufetch</code>. Choose a boot mode,
-        switch between the disk and RAM disk, or open the loader prompt.</li>
-      <li><a href="storage.html#latency">Disk latency statistics</a> show
-        operation counts, errors and p50, p95 and p99 in microseconds.
-        NVMe reports queue waits and command completion times separately.</li>
-      <li>UFS2 and FAT32 propagate write failures to applications.
-        The kernel keeps failed writes queued for retry and reserves memory
-        for recovery when allocations fail.</li>
-      <li>Buffer cache groups have separate locks. NVMe uses multiple queues
-        when the controller supports them, and positioned disk I/O can run
-        concurrently on disjoint ranges.</li>
-      <li><a href="networking.html#udp">UDP receive queues</a> have per-socket
-        locks. Local delivery can reuse a packet without a second payload copy.</li>
-    </ul>
+    <details class="previous-releases">
+      <summary>Previous releases</summary>
+      <h3>OpenProninx 0.2.5</h3>
+      <ul>
+        <li>Run <code>bmake qemu</code> to open the <a href="download.html#installer">new installer</a>.
+          Start installation, open a shell or reboot from the welcome screen.</li>
+        <li>Easy install works offline and uses DHCP when available. Custom install
+          lets you choose a network interface and enter static IPv4 settings.</li>
+        <li>The installer checks the copied data, assigns new disk and filesystem IDs
+          and saves your hostname and root password. SSH starts disabled.</li>
+        <li>Boot modules now reserve memory before the kernel allocates its caches.
+          The VirtIO GPU driver uses dedicated buffers for display commands.</li>
+      </ul>
+      <h3>OpenProninx 0.2.4</h3>
+      <ul>
+        <li>The <a href="handbook.html#boot-menu">BIOS and UEFI boot menu</a>
+          uses the capybara from <code>fnufetch</code>. Choose a boot mode,
+          switch between the disk and RAM disk, or open the loader prompt.</li>
+        <li><a href="storage.html#latency">Disk latency statistics</a> show
+          operation counts, errors and p50, p95 and p99 in microseconds.
+          NVMe reports queue waits and command completion times separately.</li>
+        <li>UFS2 and FAT32 propagate write failures to applications.
+          The kernel keeps failed writes queued for retry and reserves memory
+          for recovery when allocations fail.</li>
+        <li>Buffer cache groups have separate locks. NVMe uses multiple queues
+          when the controller supports them, and positioned disk I/O can run
+          concurrently on disjoint ranges.</li>
+        <li><a href="networking.html#udp">UDP receive queues</a> have per-socket
+          locks. Local delivery can reuse a packet without a second payload copy.</li>
+      </ul>
+    </details>
     <p><a href="download.html">Build and run OpenProninx</a> or read the
       <a href="handbook.html">system handbook</a>.</p>
   </main>
