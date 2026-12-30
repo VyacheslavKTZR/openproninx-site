@@ -39,7 +39,7 @@
   <main id="content">
     <h1>OpenProninx Handbook</h1>
     <p>
-      This handbook describes <strong>FNU/OpenProninx 0.2.5</strong>
+      This handbook describes <strong>FNU/OpenProninx 0.2.6</strong>
       as implemented in the source tree (<code>inc/product.h</code>):
       architecture, build and run workflow, system-call ABI, kernel subsystems,
       storage, networking, init and services, and the FNU userspace with FNUPKG.
@@ -47,7 +47,7 @@
     </p>
 
     <div class="notice">
-      <strong>Development baseline.</strong> 0.2.5 is not production-ready.
+      <strong>Development baseline.</strong> 0.2.6 is not production-ready.
       Do not expose it to an untrusted network or store confidential data on it.
       Default credentials are for throwaway images only - change them.
     </div>
@@ -98,13 +98,15 @@
       <li><code>bmake</code> (BSD make)</li>
       <li><code>clang</code>, <code>lld</code>, LLVM binutils (<code>llvm-ar</code>, <code>llvm-objcopy</code>, ...)</li>
       <li><code>makefs</code> with UFS2 support. Use the <a href="download.html">bundled build</a> on Linux.</li>
+      <li>Python 3, curl, patch, tar, xz, a host C compiler and
+        <a href="download.html">X11 build dependencies</a> for the graphical session.</li>
       <li>QEMU (<code>qemu-system-x86_64</code> and <code>qemu-img</code>) for <code>bmake qemu</code>; OVMF for UEFI</li>
       <li>Optional: <code>clang-format</code>, <code>lldb</code>/<code>gdb</code>, host <code>yacc</code> for awk</li>
     </ul>
     <p>Common targets (from the top-level <code>Makefile</code>):</p>
     <pre>
-make -C makefs USE_HAMMER2=0 USE_EXFAT=0  # bundled host makefs
-bmake              # default: obj/PRONINX.img + obj/fs.img
+make -C makefs USE_HAMMER2=0  # bundled host makefs
+bmake              # obj/PRONINX.img, obj/INSTALL.img and obj/fs.img
 bmake -j$(nproc)   # parallel build
 bmake ci           # build, assert images non-empty, smoke test
 bmake installer    # build obj/INSTALL.img
@@ -126,7 +128,7 @@ bmake clean        # remove obj/ including qemu-disk.img, qemu.log and generated
     </p>
     <div class="box">
       <p>
-        Image write to USB (destructive to the target device):
+        Write the evaluation image to USB for direct boot (overwrites the target device):
         <code>dd if=obj/PRONINX.img of=/dev/sdX bs=4M conv=fsync</code>.
         The same hybrid GPT image boots from BIOS and from UEFI.
       </p>
@@ -158,6 +160,8 @@ bmake clean        # remove obj/ including qemu-disk.img, qemu.log and generated
         <code>usermod</code>, <code>userdel</code>, <code>groupadd</code>,
         <code>chpass</code> (<code>chsh</code>/<code>chfn</code>).
         Defaults live in <code>/etc/users.conf</code>.</li>
+      <li><code>su username</code> enters that account's home directory.
+        <code>su -m username</code> keeps the current directory and environment.</li>
       <li>Setuid programs (<code>4555</code>): <code>passwd</code>, <code>su</code>,
         <code>doas</code>, <code>ping</code>, <code>chpass</code>.
         <code>/etc/doas.conf</code> permits group <code>wheel</code>.</li>
@@ -622,6 +626,25 @@ bmake clean        # remove obj/ including qemu-disk.img, qemu.log and generated
         x86emu for BIOS/S3 paths.</li>
     </ul>
 
+    <h3 id="x11">Local X11 session</h3>
+    <p>On the graphical console, log in as <code>root</code> and run <code>startx</code>.
+      X.Org Server 21.1.16 uses software rendering on a 32-bit framebuffer,
+      local Unix sockets and a US keyboard map. TinyWM manages windows.
+      <code>fnuterm</code> runs the FNU shell on a pseudoterminal using BSD
+      <code>teken</code>.</p>
+    <ul>
+      <li>Click + or press Alt+Enter for another terminal. Click a window to focus it.</li>
+      <li>Drag the title bar to move it. Hold Alt and drag with the right mouse button
+        to resize. Alt+F1 raises the window under the pointer.</li>
+      <li>Type <code>exit</code> or click x to close a terminal. Closing the first
+        window ends the session and restores the text console.</li>
+    </ul>
+
+    <div id="banner">
+      <img src="desktop.png" width="1280" height="800"
+           alt="Two OpenProninx terminals in X.Org, showing fnufetch and uname">
+    </div>
+
     <h2 id="acpi">ACPI, power, TPM</h2>
     <ul>
       <li><code>kern/acpi/</code>: RSDP/FADT/MADT/DSDT, AML interpreter,
@@ -686,7 +709,7 @@ fnupkg remove package</pre>
 
     <h2 id="security">Security status</h2>
     <ul>
-      <li>Baseline <strong>0.2.5 is a development image</strong>: no verified
+      <li>Baseline <strong>0.2.6 is a development image</strong>: no verified
         boot, no signed updates, no privilege separation in sshd, no encrypted
         root, no full audit trail.</li>
       <li>Present building blocks: pledge/unveil, wheel/doas, bcrypt accounts,
@@ -698,7 +721,7 @@ fnupkg remove package</pre>
         not in public issues, until a dedicated policy is published.</li>
     </ul>
 
-    <h3 id="security-verified">Security features in 0.2.5</h3>
+    <h3 id="security-verified">Security features in 0.2.6</h3>
     <ul>
       <li><strong>Package integrity.</strong> <code>fnupkg</code> hashes every
         installed file and each repository index with SHA-256, and a repository
@@ -761,7 +784,7 @@ dd if=obj/PRONINX.img of=/dev/sdX bs=4M conv=fsync
   </main>
 
   <footer id="footer">
-    (C) OpenProninx Contributors. - OpenProninx 0.2.5 handbook
+    (C) OpenProninx Contributors. - OpenProninx 0.2.6 handbook
   </footer>
 
 </body>

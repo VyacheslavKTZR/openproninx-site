@@ -41,7 +41,7 @@
 
   <!-- Main Content -->
   <main id="content">
-    <h1>Build and Run OpenProninx 0.2.5</h1>
+    <h1>Build and Run OpenProninx 0.2.6</h1>
     <p>
       Build on a host with <code>bmake</code>, Clang, LLD, LLVM tools
       and a UFS2-capable <code>makefs</code>. Use QEMU and <code>qemu-img</code> for testing and
@@ -50,18 +50,29 @@
     <p>On Linux, build the bundled <code>makefs</code> from the source tree.
       The Debian/Ubuntu 20190105 package writes the UFS2 superblock at the
       wrong offset for the OpenProninx loader.</p>
-    <h2 id="installer">Install in QEMU</h2>
+    <h2>Build both images</h2>
+    <p>For X.Org, install Python 3, curl, tar, xz, patch and a host C compiler.
+      On Debian or Ubuntu, install <code>xfonts-utils x11-xkb-utils xkb-data
+      x11proto-dev xtrans-dev libx11-dev</code> for the fonts, keyboard and X11 headers.
+      The first build downloads and checks the source archives.</p>
     <pre>git clone https://github.com/VyacheslavKTZR/openproninx.git
 cd openproninx
-make -C makefs USE_HAMMER2=0 USE_EXFAT=0
-bmake qemu</pre>
+make -C makefs USE_HAMMER2=0
+bmake</pre>
+    <ul>
+      <li><code>obj/PRONINX.img</code> boots the evaluation system directly.</li>
+      <li><code>obj/INSTALL.img</code> starts the installer. Write this image to USB
+        for BIOS or UEFI installation on a separate disk.</li>
+    </ul>
+    <h2 id="installer">Install in QEMU</h2>
+    <pre>bmake qemu</pre>
     <p>
-      The first run builds <code>obj/INSTALL.img</code> and creates a 1 GiB virtual
+      The first run creates a 1 GiB virtual
       disk at <code>obj/qemu-disk.img</code>. Each later run reuses that disk.
     </p>
     <div id="banner">
-      <img src="installer.png" width="1024" height="768"
-           alt="OpenProninx 0.2.5 welcome screen with Start installation, Exit to shell and Reboot">
+      <img src="installer.png" width="1280" height="800"
+           alt="OpenProninx 0.2.6 welcome screen with Start installation, Exit to shell and Reboot">
     </div>
     <ol>
       <li>Select <strong>Start installation</strong> with the arrow keys and press Enter.</li>
@@ -75,9 +86,13 @@ bmake qemu</pre>
     </ol>
     <p>Keep a copy of the virtual disk outside <code>obj/</code> before running
       <code>bmake clean</code>, which removes that directory.</p>
+    <h2>Start a graphical session</h2>
+    <p>Log in as <code>root</code> on the graphical console and run <code>startx</code>.
+      Press Alt+Enter to open another terminal. See the
+      <a href="handbook.html#x11">X11 controls</a> for window management.</p>
     <h2>Other boot options</h2>
     <p>
-      Run <code>bmake installer</code> to build the installer image for USB.
+      Run <code>bmake installer</code> to build the installer on its own.
       Use <code>bmake qemu-live</code> for the evaluation image,
       <code>bmake qemu-uefi</code> for its UEFI boot or <code>bmake ci</code>
       to build and run the smoke test.

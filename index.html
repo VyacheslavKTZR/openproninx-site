@@ -40,12 +40,8 @@
 
   <!-- Main Content -->
   <main id="content">
-    <div id="banner">
-      <img src="banner.png" width="1675" height="939" alt="OpenProninx 0.2.5 in fireworks above a snowy waterfront with a capybara in a Santa hat">
-    </div>
-
-
-    <h1>FNU / OpenProninx 0.2.5</h1>
+    <!-- 0.2.6 banner goes here. -->
+    <h1>FNU / OpenProninx 0.2.6</h1>
 
     <p>
       OpenProninx is an independent x86-64 operating system with its own kernel,
@@ -59,7 +55,22 @@
       for confidential data.
     </div>
 
+    <h2>What changed in 0.2.6</h2>
+    <ul>
+      <li><a href="handbook.html#x11">X.Org Server 21.1.16</a> brings local graphics,
+        keyboard and mouse support. Run <code>startx</code> to open a terminal
+        with the OpenProninx shell under TinyWM.</li>
+      <li><code>bmake</code> builds both <a href="download.html">boot images</a>.
+        Use <code>INSTALL.img</code> for installation or <code>PRONINX.img</code>
+        to try the system directly.</li>
+      <li><code>su username</code> now starts in the target user's home directory.
+        Use <code>su -m</code> to keep the current directory and environment.</li>
+      <li>The bundled <code>makefs</code> now builds without the GPL exFAT backend.</li>
+    </ul>
     <h2>What changed in 0.2.5</h2>
+    <div id="banner">
+      <img src="banner.png" width="1675" height="939" alt="OpenProninx 0.2.5 in fireworks above a snowy waterfront with a capybara in a Santa hat">
+    </div>
     <ul>
       <li>Run <code>bmake qemu</code> to open the <a href="download.html#installer">new installer</a>.
         Start installation, open a shell or reboot from the welcome screen.</li>
