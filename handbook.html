@@ -39,7 +39,7 @@
   <main id="content">
     <h1>OpenProninx Handbook</h1>
     <p>
-      This handbook describes <strong>FNU/OpenProninx 0.2.6</strong>
+      This handbook describes <strong>FNU/OpenProninx 0.2.7</strong>
       as implemented in the source tree (<code>inc/product.h</code>):
       architecture, build and run workflow, system-call ABI, kernel subsystems,
       storage, networking, init and services, and the FNU userspace with FNUPKG.
@@ -47,7 +47,7 @@
     </p>
 
     <div class="notice">
-      <strong>Development baseline.</strong> 0.2.6 is not production-ready.
+      <strong>Development baseline.</strong> 0.2.7 is not production-ready.
       Do not expose it to an untrusted network or store confidential data on it.
       Default credentials are for throwaway images only - change them.
     </div>
@@ -494,7 +494,7 @@ bmake clean        # remove obj/ including qemu-disk.img, qemu.log and generated
     </p>
     <p>Registered at boot (<code>kern/main.c</code>):</p>
     <ul>
-      <li><strong>Net:</strong> Intel E1000 (<code>em0</code>), Realtek (<code>re0</code>), VirtIO-Net (<code>vtnet0</code>)</li>
+      <li><strong>Net:</strong> Intel E1000 (<code>em0</code>), Realtek (<code>re0</code>), VirtIO-Net (<code>vtnet0</code>), Android RNDIS (<code>urndis0</code>), VMXNET3 (<code>vmx0</code>), experimental Intel 10GbE (<code>ix0</code>)</li>
       <li><strong>Storage:</strong> PCI IDE, AHCI, NVMe</li>
       <li><strong>Display:</strong> virtio-gpu (+ VBE/framebuffer console)</li>
       <li><strong>USB:</strong> xHCI, EHCI; hub, HID, UKBD, UMS, mass storage, audio;
@@ -547,8 +547,8 @@ bmake clean        # remove obj/ including qemu-disk.img, qemu.log and generated
         <tr><td>2</td><td>GPT entries (128)</td></tr>
         <tr><td>2048..</td><td>EFI System Partition, FAT32, label <code>FNUESP</code>, at least 64 MiB: <code>/EFI/BOOT/BOOTX64.EFI</code> (UEFI loader), <code>/fnu/kernel</code>, <code>/fnu/ramdisk</code> (root used when there is no <code>fnu-root</code>)</td></tr>
         <tr><td>then</td><td><code>fnu-boot</code>, 1 MiB: stage2 as raw sectors</td></tr>
-        <tr><td>then</td><td><code>fnu-root</code>, <code>ROOT_MB</code>: UFS2 root, made by <code>makefs</code></td></tr>
-        <tr><td>then</td><td><code>fnu-swap</code>, <code>SWAP_MB</code> (256 MiB): swap, the hibernation image, and the kernel message dump at the end</td></tr>
+        <tr><td>then</td><td><code>fnu-root</code>, <code>ROOT_MB</code> (112 MiB): UFS2 root, made by <code>makefs</code></td></tr>
+        <tr><td>then</td><td><code>fnu-swap</code>, <code>SWAP_MB</code> (32 MiB): swap, the hibernation image, and the kernel message dump at the end</td></tr>
         <tr><td>last 33</td><td>Backup GPT</td></tr>
       </tbody>
     </table>
@@ -693,7 +693,18 @@ bmake clean        # remove obj/ including qemu-disk.img, qemu.log and generated
     <pre>fnupkg repo list
 fnupkg update
 fnupkg install package
-fnupkg remove package</pre>
+fnupkg info package
+fnupkg upgrade package
+fnupkg rollback package
+fnupkg history</pre>
+    <p>Rollback exchanges the installed files with the previous version.
+      It cannot undo script side effects. Removing the package also deletes
+      the saved copy.</p>
+    <pre>fnupkg remove package
+fnupkg autoremove --dry-run</pre>
+    <p>Review the list before running <code>fnupkg autoremove</code>.
+      Explicitly installed packages are kept. Use <code>fnupkg clean</code>
+      to delete cached archives while retaining rollback copies.</p>
 
     <h2 id="tests">Tests and CI</h2>
     <ul>
@@ -709,7 +720,7 @@ fnupkg remove package</pre>
 
     <h2 id="security">Security status</h2>
     <ul>
-      <li>Baseline <strong>0.2.6 is a development image</strong>: no verified
+      <li>Baseline <strong>0.2.7 is a development image</strong>: no verified
         boot, no signed updates, no privilege separation in sshd, no encrypted
         root, no full audit trail.</li>
       <li>Present building blocks: pledge/unveil, wheel/doas, bcrypt accounts,
@@ -721,7 +732,7 @@ fnupkg remove package</pre>
         not in public issues, until a dedicated policy is published.</li>
     </ul>
 
-    <h3 id="security-verified">Security features in 0.2.6</h3>
+    <h3 id="security-verified">Security features in 0.2.7</h3>
     <ul>
       <li><strong>Package integrity.</strong> <code>fnupkg</code> hashes every
         installed file and each repository index with SHA-256, and a repository
@@ -784,7 +795,7 @@ dd if=obj/PRONINX.img of=/dev/sdX bs=4M conv=fsync
   </main>
 
   <footer id="footer">
-    (C) OpenProninx Contributors. - OpenProninx 0.2.6 handbook
+    (C) OpenProninx Contributors. - OpenProninx 0.2.7 handbook
   </footer>
 
 </body>

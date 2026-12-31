@@ -41,7 +41,7 @@
 
   <!-- Main Content -->
   <main id="content">
-    <h1>Build and Run OpenProninx 0.2.6</h1>
+    <h1>Build and Run OpenProninx 0.2.7</h1>
     <p>
       Build on a host with <code>bmake</code>, Clang, LLD, LLVM tools
       and a UFS2-capable <code>makefs</code>. Use QEMU and <code>qemu-img</code> for testing and
@@ -105,16 +105,20 @@ bmake</pre>
       to check I/O counts, errors and percentiles.
     </p>
 
-    <h2>Image and QEMU knobs</h2>
+    <h2 id="images">Image size and QEMU settings</h2>
+    <p>Each raw image occupies 243 MiB with the default layout. Increase
+      swap for hibernation and root space for additional packages.</p>
+    <pre>bmake OBJDIR=obj-large ROOT_MB=256 RAMDISK_MB=96 SWAP_MB=256</pre>
     <p>
       The build takes <code>ROOT_MB</code> (writable <code>fnu-root</code>,
-      default 256), <code>RAMDISK_MB</code> (fallback <code>FNU-LIVE</code>
-      ramdisk on the ESP, default 96) and <code>SWAP_MB</code> (default 256).
+      default 112), <code>RAMDISK_MB</code> (fallback <code>FNU-LIVE</code>
+      ramdisk on the ESP, default 80) and <code>SWAP_MB</code> (default 32).
       The QEMU runners take <code>CPUS=</code> (default 2),
       <code>VBE_WIDTH</code> / <code>VBE_HEIGHT</code> to force a framebuffer
       size, and <code>QEMU_EXTRA_OPTS=</code> for extra devices.
     </p>
-    <pre># 4 CPUs and a forced framebuffer
+    <pre>bmake qemu-live VBE_WIDTH=1920 VBE_HEIGHT=1080
+# 4 CPUs and a forced framebuffer
 bmake qemu CPUS=4 VBE_WIDTH=1600 VBE_HEIGHT=900</pre>
 
 

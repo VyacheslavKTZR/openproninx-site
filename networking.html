@@ -48,6 +48,23 @@
       (<code>vtnet0</code>).
     </p>
 
+    <h2 id="tethering">Android USB tethering</h2>
+    <p>Connect a data cable and enable USB tethering on the phone.
+      The OpenBSD urndis port supports RNDIS. Phones that expose only
+      CDC-NCM need a different driver. Check the DHCP lease and DNS.</p>
+    <pre>netinfo urndis0
+resolve google.com</pre>
+    <p>If the interface appears without an IPv4 address, run
+      <code>netconfig urndis0 dhcp</code>. If it is missing, check <code>dmesg</code>.</p>
+    <h2 id="server">Server adapters</h2>
+    <p>The OpenBSD vmx port supports VMware VMXNET3 (<code>vmx0</code>).
+      QEMU tests covered DHCP, 520 ping replies and link recovery.</p>
+    <pre>bmake qemu-live QEMU_NET_OPTS='-netdev user,id=n -device vmxnet3,netdev=n'</pre>
+    <p>The experimental OpenBSD ix port targets selected Intel X520 SFP+,
+      X540-T and X550-T adapters (<code>ix0</code>). It uses one queue pair
+      and MTU 1500. Physical hardware testing is still needed.
+      See the <a href="https://github.com/VyacheslavKTZR/openproninx/blob/main/doc/NETWORK.md">PCI device list</a>.</p>
+
     <h2 id="udp">UDP delivery</h2>
     <p>
       Each datagram socket protects its own receive queue. UDP senders
@@ -123,7 +140,7 @@ sftp&gt; quit</pre>
 
   <!-- Footer -->
   <footer id="footer">
-    (C) OpenProninx Contributors. - OpenProninx 0.2.6 documentation
+    (C) OpenProninx Contributors. - OpenProninx 0.2.7 documentation
   </footer>
 
 </body>

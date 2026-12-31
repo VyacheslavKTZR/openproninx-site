@@ -42,9 +42,9 @@
   <main id="content">
     <div id="banner">
       <img src="banner.png" width="1675" height="939"
-           alt="OpenProninx 0.2.6 fireworks over a snowy hillside with a girl and a capybara in Santa hats">
+           alt="Update 0.2.7 — a girl and a capybara beside a Christmas tree in a snowy village">
     </div>
-    <h1>FNU / OpenProninx 0.2.6</h1>
+    <h1>FNU / OpenProninx 0.2.7</h1>
 
     <p>
       OpenProninx is an independent x86-64 operating system with its own kernel,
@@ -58,7 +58,22 @@
       for confidential data.
     </div>
 
-    <h2>What changed in 0.2.6</h2>
+    <h2>What changed in 0.2.7</h2>
+    <ul>
+      <li><a href="networking.html#tethering">Android USB tethering</a> uses
+        the OpenBSD urndis port to bring up an RNDIS connection over DHCP.</li>
+      <li><a href="networking.html#server">Server networking</a> adds VMware
+        VMXNET3 and experimental Intel X520, X540 and X550 support.</li>
+      <li><a href="handbook.html#fnupkg">fnupkg</a> can restore a previous
+        package version, show installation history, preview unused dependencies
+        and clear cached archives.</li>
+      <li>Both <a href="download.html#images">boot images</a> now use a compact
+        243 MiB layout. Change the display resolution without a clean build
+        and scroll through fnuterm history with the mouse wheel.</li>
+    </ul>
+    <details class="previous-releases">
+      <summary>Previous releases</summary>
+      <h3>OpenProninx 0.2.6</h3>
     <ul>
       <li><a href="handbook.html#x11">X.Org Server 21.1.16</a> brings local graphics,
         keyboard and mouse support. Run <code>startx</code> to open a terminal
@@ -70,8 +85,6 @@
         Use <code>su -m</code> to keep the current directory and environment.</li>
       <li>The bundled <code>makefs</code> now builds without the GPL exFAT backend.</li>
     </ul>
-    <details class="previous-releases">
-      <summary>Previous releases</summary>
       <h3>OpenProninx 0.2.5</h3>
       <ul>
         <li>Run <code>bmake qemu</code> to open the <a href="download.html#installer">new installer</a>.
